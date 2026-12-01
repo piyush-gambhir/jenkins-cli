@@ -38,7 +38,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"ID", "NAME", "LAST ACTIVITY"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					u := item.(client.UserListItem)
 					lastChange := "N/A"
 					if u.LastChange > 0 {

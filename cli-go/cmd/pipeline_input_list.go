@@ -46,7 +46,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"ID", "MESSAGE", "PROCEED", "ABORT"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					i := item.(client.PipelineInput)
 					msg := i.Message
 					if len(msg) > 50 {

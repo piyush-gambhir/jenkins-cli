@@ -146,7 +146,7 @@ func TestToggleOffline_EnableOnlyTogglesTemporarilyOfflineNode(t *testing.T) {
 }
 
 func TestCreateNode_EscapesJSONValues(t *testing.T) {
-	var got map[string]interface{}
+	var got map[string]any
 	ts, c := newNodeTestServer(func(w http.ResponseWriter, r *http.Request) {
 		if err := json.Unmarshal([]byte(r.URL.Query().Get("json")), &got); err != nil {
 			t.Errorf("node config is not valid JSON: %v", err)

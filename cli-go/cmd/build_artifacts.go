@@ -106,7 +106,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"FILE NAME", "RELATIVE PATH"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					a := item.(client.Artifact)
 					return []string{a.FileName, a.RelativePath}
 				},

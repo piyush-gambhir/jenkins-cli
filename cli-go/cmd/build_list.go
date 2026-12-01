@@ -78,7 +78,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"NUMBER", "STATUS", "TIMESTAMP", "DURATION"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					b := item.(client.Build)
 					s := b.Result
 					if b.Building {

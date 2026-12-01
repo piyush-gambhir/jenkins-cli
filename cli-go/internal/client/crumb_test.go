@@ -65,10 +65,10 @@ func TestFetchCrumb_Disabled(t *testing.T) {
 }
 
 func TestCrumbCache_NotExpired(t *testing.T) {
-	var crumbHits int32
+	var crumbHits atomic.Int32
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/crumbIssuer/api/json" {
-			atomic.AddInt32(&crumbHits, 1)
+			crumbHits.Add(1)
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]string{
 				"crumbRequestField": "Jenkins-Crumb",
@@ -97,7 +97,7 @@ func TestCrumbCache_NotExpired(t *testing.T) {
 		t.Errorf("cached crumb mismatch: %q vs %q", crumb1.Value, crumb2.Value)
 	}
 
-	hits := atomic.LoadInt32(&crumbHits)
+	hits := crumbHits.Load()
 	if hits != 1 {
 		t.Errorf("expected crumb endpoint hit once, got %d", hits)
 	}

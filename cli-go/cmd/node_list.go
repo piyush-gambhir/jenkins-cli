@@ -76,7 +76,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"NAME", "EXECUTORS", "IDLE", "OFFLINE", "REASON"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					n := item.(client.Node)
 					reason := ""
 					if n.OfflineCauseReason != "" {

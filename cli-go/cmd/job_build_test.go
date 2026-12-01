@@ -103,17 +103,17 @@ func TestTriggerBuild_Wait(t *testing.T) {
 		queueCallCount++
 		w.Header().Set("Content-Type", "application/json")
 		if queueCallCount == 1 {
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			json.NewEncoder(w).Encode(map[string]any{
 				"id":         44,
 				"why":        "Waiting for executor",
 				"blocked":    true,
 				"buildable":  true,
-				"executable": map[string]interface{}{},
+				"executable": map[string]any{},
 			})
 		} else {
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			json.NewEncoder(w).Encode(map[string]any{
 				"id": 44,
-				"executable": map[string]interface{}{
+				"executable": map[string]any{
 					"number": 99,
 					"url":    ts.URL + "/job/my-pipeline/99/",
 				},
@@ -139,12 +139,12 @@ func TestTriggerBuild_WaitTimeout(t *testing.T) {
 
 	mux.HandleFunc("/queue/item/45/api/json", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]interface{}{
+		json.NewEncoder(w).Encode(map[string]any{
 			"id":         45,
 			"why":        "Waiting for executor",
 			"blocked":    true,
 			"buildable":  true,
-			"executable": map[string]interface{}{},
+			"executable": map[string]any{},
 		})
 	})
 
@@ -226,15 +226,15 @@ func TestTriggerBuild_WaitAndFollow(t *testing.T) {
 			queueCallCount++
 			w.Header().Set("Content-Type", "application/json")
 			if queueCallCount == 1 {
-				json.NewEncoder(w).Encode(map[string]interface{}{
+				json.NewEncoder(w).Encode(map[string]any{
 					"id":         50,
 					"why":        "waiting",
-					"executable": map[string]interface{}{},
+					"executable": map[string]any{},
 				})
 			} else {
-				json.NewEncoder(w).Encode(map[string]interface{}{
+				json.NewEncoder(w).Encode(map[string]any{
 					"id": 50,
-					"executable": map[string]interface{}{
+					"executable": map[string]any{
 						"number": 7,
 						"url":    "http://" + r.Host + "/job/my-pipeline/7/",
 					},
@@ -245,14 +245,14 @@ func TestTriggerBuild_WaitAndFollow(t *testing.T) {
 			buildCallCount++
 			w.Header().Set("Content-Type", "application/json")
 			if buildCallCount == 1 {
-				json.NewEncoder(w).Encode(map[string]interface{}{
+				json.NewEncoder(w).Encode(map[string]any{
 					"number":   7,
 					"result":   nil,
 					"building": true,
 					"duration": 0,
 				})
 			} else {
-				json.NewEncoder(w).Encode(map[string]interface{}{
+				json.NewEncoder(w).Encode(map[string]any{
 					"number":   7,
 					"result":   "SUCCESS",
 					"building": false,
@@ -309,9 +309,9 @@ func TestTriggerBuild_FailedBuild(t *testing.T) {
 		case r.URL.Path == "/queue/item/60/api/json":
 			queueCallCount++
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			json.NewEncoder(w).Encode(map[string]any{
 				"id": 60,
-				"executable": map[string]interface{}{
+				"executable": map[string]any{
 					"number": 3,
 					"url":    "http://" + r.Host + "/job/failing-job/3/",
 				},
@@ -319,7 +319,7 @@ func TestTriggerBuild_FailedBuild(t *testing.T) {
 
 		case r.URL.Path == "/job/failing-job/3/api/json":
 			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]interface{}{
+			json.NewEncoder(w).Encode(map[string]any{
 				"number":   3,
 				"result":   "FAILURE",
 				"building": false,

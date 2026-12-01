@@ -40,7 +40,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"ID", "TASK", "WHY", "STUCK", "BLOCKED"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					q := item.(client.QueueItem)
 					why := q.Why
 					if len(why) > 60 {

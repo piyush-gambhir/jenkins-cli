@@ -60,7 +60,7 @@ func TestListPipelineInputs_ObjectDefaultParameterValue(t *testing.T) {
 	if len(inputs[0].Inputs) != 3 {
 		t.Fatalf("expected 3 input params, got %d", len(inputs[0].Inputs))
 	}
-	dv, ok := inputs[0].Inputs[0].DefaultValue.(map[string]interface{})
+	dv, ok := inputs[0].Inputs[0].DefaultValue.(map[string]any)
 	if !ok {
 		t.Fatalf("expected object default value, got %T", inputs[0].Inputs[0].DefaultValue)
 	}

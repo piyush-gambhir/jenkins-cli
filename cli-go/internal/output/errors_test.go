@@ -37,7 +37,7 @@ func TestWriteError_JSON_NoStatusCode(t *testing.T) {
 
 	output := buf.String()
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if jsonErr := json.Unmarshal([]byte(output), &parsed); jsonErr != nil {
 		t.Fatalf("output is not valid JSON: %v\noutput: %s", jsonErr, output)
 	}
@@ -63,7 +63,7 @@ func TestWriteError_Table(t *testing.T) {
 		t.Errorf("expected plain text error, got: %s", output)
 	}
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if json.Unmarshal([]byte(output), &parsed) == nil {
 		t.Error("expected non-JSON output for table format")
 	}

@@ -13,7 +13,7 @@ func TestJSONFormat(t *testing.T) {
 	var buf bytes.Buffer
 	f := &JSONFormatter{Writer: &buf}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name":   "test-job",
 		"status": "SUCCESS",
 		"number": 42,
@@ -26,7 +26,7 @@ func TestJSONFormat(t *testing.T) {
 
 	output := buf.String()
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if err := json.Unmarshal([]byte(output), &parsed); err != nil {
 		t.Fatalf("output is not valid JSON: %v\noutput: %s", err, output)
 	}
@@ -46,7 +46,7 @@ func TestYAMLFormat(t *testing.T) {
 	var buf bytes.Buffer
 	f := &YAMLFormatter{Writer: &buf}
 
-	data := map[string]interface{}{
+	data := map[string]any{
 		"name":   "test-job",
 		"status": "SUCCESS",
 	}
@@ -58,7 +58,7 @@ func TestYAMLFormat(t *testing.T) {
 
 	output := buf.String()
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if err := yaml.Unmarshal([]byte(output), &parsed); err != nil {
 		t.Fatalf("output is not valid YAML: %v\noutput: %s", err, output)
 	}
@@ -86,7 +86,7 @@ func TestTableFormat(t *testing.T) {
 
 	def := &TableDef{
 		Headers: []string{"NAME", "STATUS"},
-		RowFunc: func(i interface{}) []string {
+		RowFunc: func(i any) []string {
 			it := i.(item)
 			return []string{it.Name, it.Status}
 		},

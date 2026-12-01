@@ -87,7 +87,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"NAME", "STATUS", "LAST BUILD", "RESULT"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					j := item.(client.Job)
 					jobStatus := client.ColorToStatus(j.Color)
 					lastBuild := "N/A"

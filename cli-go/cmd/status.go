@@ -54,7 +54,7 @@ Examples:
 				return nil
 			}
 
-			result := map[string]interface{}{
+			result := map[string]any{
 				"url":          jenkinsClient.BaseURL(),
 				"version":      version,
 				"mode":         info.Mode,

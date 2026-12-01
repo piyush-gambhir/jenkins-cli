@@ -267,8 +267,7 @@ func RootCmd() *cobra.Command {
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
 		statusCode := 0
-		var apiErr *client.APIError
-		if errors.As(err, &apiErr) {
+		if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 			statusCode = apiErr.StatusCode
 		}
 		output.WriteError(os.Stderr, outFormat, err, statusCode)

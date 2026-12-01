@@ -62,7 +62,7 @@ func TestQueueList_EmptyJSONIsValidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	var items []interface{}
+	var items []any
 	if err := json.Unmarshal([]byte(out), &items); err != nil {
 		t.Fatalf("output is not valid JSON: %v\nraw: %s", err, out)
 	}
@@ -85,7 +85,7 @@ func TestPluginCheckUpdates_JSONIsValidJSON(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		var updates []interface{}
+		var updates []any
 		if err := json.Unmarshal([]byte(out), &updates); err != nil {
 			t.Fatalf("output is not valid JSON: %v\nraw: %s", err, out)
 		}
