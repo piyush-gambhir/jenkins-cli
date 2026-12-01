@@ -14,11 +14,11 @@ type TableFormatter struct {
 	Writer io.Writer
 }
 
-func (f *TableFormatter) Format(data interface{}) error {
+func (f *TableFormatter) Format(data any) error {
 	return (&JSONFormatter{Writer: f.Writer}).Format(data)
 }
 
-func (f *TableFormatter) FormatTable(data interface{}, def *TableDef) error {
+func (f *TableFormatter) FormatTable(data any, def *TableDef) error {
 	if def == nil {
 		return f.Format(data)
 	}
@@ -45,7 +45,7 @@ func (f *TableFormatter) FormatTable(data interface{}, def *TableDef) error {
 	table.Header(def.Headers)
 
 	v := reflect.ValueOf(data)
-	if v.Kind() == reflect.Ptr {
+	if v.Kind() == reflect.Pointer {
 		v = v.Elem()
 	}
 

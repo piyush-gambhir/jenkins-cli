@@ -21,10 +21,10 @@ type PipelineInput struct {
 }
 
 type PipelineInputParam struct {
-	Name         string      `json:"name"`
-	Type         string      `json:"type"`
-	DefaultValue interface{} `json:"defaultParameterValue"`
-	Description  string      `json:"description"`
+	Name         string `json:"name"`
+	Type         string `json:"type"`
+	DefaultValue any    `json:"defaultParameterValue"`
+	Description  string `json:"description"`
 }
 
 type PipelineInputResponse struct {
@@ -72,7 +72,7 @@ func (c *Client) SubmitPipelineInput(jobPath string, buildNumber int, inputID st
 	for _, name := range names {
 		submitted = append(submitted, map[string]string{"name": name, "value": params[name]})
 	}
-	jsonBytes, err := json.Marshal(map[string]interface{}{"parameter": submitted})
+	jsonBytes, err := json.Marshal(map[string]any{"parameter": submitted})
 	if err != nil {
 		return fmt.Errorf("marshaling input params: %w", err)
 	}

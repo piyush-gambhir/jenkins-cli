@@ -28,12 +28,12 @@ func ParseFormat(s string) (Format, error) {
 }
 
 type Formatter interface {
-	Format(data interface{}) error
+	Format(data any) error
 }
 
 type TableDef struct {
 	Headers []string
-	RowFunc func(item interface{}) []string
+	RowFunc func(item any) []string
 }
 
 func NewFormatter(format Format, w io.Writer) Formatter {
@@ -50,7 +50,7 @@ func NewFormatter(format Format, w io.Writer) Formatter {
 	}
 }
 
-func Print(w io.Writer, format Format, data interface{}, tableDef *TableDef) error {
+func Print(w io.Writer, format Format, data any, tableDef *TableDef) error {
 	switch format {
 	case FormatJSON:
 		return (&JSONFormatter{Writer: w}).Format(data)

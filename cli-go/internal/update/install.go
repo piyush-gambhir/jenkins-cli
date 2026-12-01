@@ -17,6 +17,7 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 )
@@ -68,8 +69,7 @@ type NotWritableError struct {
 
 func (e *NotWritableError) Error() string {
 	cause := e.Err
-	var pathErr *os.PathError
-	if errors.As(e.Err, &pathErr) {
+	if pathErr, ok := errors.AsType[*os.PathError](e.Err); ok {
 		cause = pathErr.Err
 	}
 	if e.GOOS == "windows" {
@@ -231,10 +231,8 @@ func entryIsBinary(name, binary string) (bool, error) {
 	if name == "" || strings.Contains(name, `\`) || path.IsAbs(name) {
 		return false, fmt.Errorf("unsafe path %q in archive", name)
 	}
-	for _, part := range strings.Split(name, "/") {
-		if part == ".." {
-			return false, fmt.Errorf("unsafe path %q in archive", name)
-		}
+	if slices.Contains(strings.Split(name, "/"), "..") {
+		return false, fmt.Errorf("unsafe path %q in archive", name)
 	}
 	return path.Base(path.Clean(name)) == binary, nil
 }

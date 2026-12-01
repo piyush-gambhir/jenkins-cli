@@ -38,7 +38,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"NAME", "URL", "DESCRIPTION"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					v := item.(client.View)
 					desc := v.Description
 					if len(desc) > 50 {

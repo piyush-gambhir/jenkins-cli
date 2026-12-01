@@ -178,7 +178,7 @@ func (c *Client) GetRawResponse(path string, query url.Values) (*http.Response, 
 	return resp, nil
 }
 
-func (c *Client) GetJSON(path string, query url.Values, v interface{}) error {
+func (c *Client) GetJSON(path string, query url.Values, v any) error {
 	data, err := c.Get(path, query)
 	if err != nil {
 		return err

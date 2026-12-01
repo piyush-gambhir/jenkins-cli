@@ -40,10 +40,10 @@ type Action struct {
 }
 
 type ParamDefinition struct {
-	Name         string      `json:"name"`
-	Type         string      `json:"type"`
-	Description  string      `json:"description"`
-	DefaultValue interface{} `json:"defaultParameterValue"`
+	Name         string `json:"name"`
+	Type         string `json:"type"`
+	Description  string `json:"description"`
+	DefaultValue any    `json:"defaultParameterValue"`
 }
 
 type Property struct {

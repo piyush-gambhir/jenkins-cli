@@ -11,7 +11,7 @@ type YAMLFormatter struct {
 	Writer io.Writer
 }
 
-func (f *YAMLFormatter) Format(data interface{}) error {
+func (f *YAMLFormatter) Format(data any) error {
 	b, err := yaml.Marshal(data)
 	if err != nil {
 		return fmt.Errorf("marshaling YAML: %w", err)

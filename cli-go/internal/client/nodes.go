@@ -71,7 +71,7 @@ func (c *Client) GetNode(name string) (*Node, error) {
 }
 
 func (c *Client) CreateNode(name string, numExecutors int, remoteFSRoot, labels string) error {
-	nodeJSON, err := json.Marshal(map[string]interface{}{
+	nodeJSON, err := json.Marshal(map[string]any{
 		"name":              name,
 		"nodeDescription":   "",
 		"numExecutors":      numExecutors,

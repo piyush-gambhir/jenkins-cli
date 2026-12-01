@@ -76,7 +76,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"ID", "TYPE", "DISPLAY NAME", "DESCRIPTION"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					c := item.(client.Credential)
 					desc := c.Description
 					if len(desc) > 50 {

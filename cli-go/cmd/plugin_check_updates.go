@@ -39,7 +39,7 @@ Examples:
 
 			tableDef := &output.TableDef{
 				Headers: []string{"PLUGIN", "CURRENT VERSION", "HAS UPDATE"},
-				RowFunc: func(item interface{}) []string {
+				RowFunc: func(item any) []string {
 					p := item.(client.Plugin)
 					return []string{
 						p.ShortName,

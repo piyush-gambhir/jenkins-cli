@@ -12,8 +12,7 @@ import (
 func main() {
 	if err := cmd.RootCmd().Execute(); err != nil {
 		statusCode := 0
-		var apiErr *client.APIError
-		if errors.As(err, &apiErr) {
+		if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 			statusCode = apiErr.StatusCode
 		}
 		outFmt, _ := output.ParseFormat(cmd.OutputFormat)

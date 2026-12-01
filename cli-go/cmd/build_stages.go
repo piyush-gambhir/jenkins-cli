@@ -53,7 +53,7 @@ Examples:
 
 				tableDef := &output.TableDef{
 					Headers: []string{"STAGE", "STATUS", "DURATION"},
-					RowFunc: func(item interface{}) []string {
+					RowFunc: func(item any) []string {
 						s := item.(client.PipelineStage)
 						return []string{
 							s.Name,

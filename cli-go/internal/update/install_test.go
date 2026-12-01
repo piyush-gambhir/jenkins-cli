@@ -313,8 +313,7 @@ func TestInstallUnwritableDirectoryKeepsOldBinary(t *testing.T) {
 	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
 
 	err := in.Install(context.Background(), "0.2.9")
-	var notWritable *NotWritableError
-	if !errors.As(err, &notWritable) {
+	if _, ok := errors.AsType[*NotWritableError](err); !ok {
 		t.Fatalf("Install = %v, want NotWritableError", err)
 	}
 	for _, want := range []string{dir, "sudo jenkins update", "install.sh", "INSTALL_DIR="} {

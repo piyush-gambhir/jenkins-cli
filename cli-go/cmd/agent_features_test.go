@@ -198,7 +198,7 @@ func TestStructuredJSONError_APIError(t *testing.T) {
 
 	output.WriteError(&buf, output.FormatJSON, apiErr, apiErr.StatusCode)
 
-	var parsed map[string]interface{}
+	var parsed map[string]any
 	if err := json.Unmarshal(buf.Bytes(), &parsed); err != nil {
 		t.Fatalf("output is not valid JSON: %v\nraw: %s", err, buf.String())
 	}

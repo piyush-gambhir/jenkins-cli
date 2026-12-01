@@ -367,7 +367,7 @@ func TestListBuilds_LimitOver100UsesAllBuilds(t *testing.T) {
 		for i := range builds {
 			builds[i] = Build{Number: 150 - i}
 		}
-		json.NewEncoder(w).Encode(map[string]interface{}{"allBuilds": builds})
+		json.NewEncoder(w).Encode(map[string]any{"allBuilds": builds})
 	})
 	defer ts.Close()
 

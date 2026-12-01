@@ -345,7 +345,7 @@ func isNewer(latest, current string) bool {
 	if latestParts == nil || currentParts == nil {
 		return false
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if latestParts[i] > currentParts[i] {
 			return true
 		}
