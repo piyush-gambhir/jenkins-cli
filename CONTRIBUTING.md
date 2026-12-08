@@ -41,9 +41,11 @@ make fmt     # gofmt
 
 ## Project Structure
 
+The Go module lives in `cli-go/`:
+
 ```
-.
-├── main.go                 # Entry point
+cli-go/
+├── main.go                 # Entry point (calls cmd.Execute)
 ├── cmd/                    # Cobra command definitions (flat layout)
 │   ├── root.go             # Root command, global flags
 │   ├── login.go            # Auth commands
@@ -65,6 +67,7 @@ make fmt     # gofmt
 │   ├── view.go             # View management
 │   ├── pipeline.go         # Jenkinsfile validation, input handling
 │   ├── system.go           # System admin (restart, groovy scripts)
+│   ├── report.go           # report-bug: scrubbed GitHub issues for CLI bugs
 │   └── ...
 ├── internal/
 │   ├── client/             # HTTP API client
@@ -85,6 +88,7 @@ make fmt     # gofmt
 │   ├── config/             # Config file and auth resolution
 │   ├── output/             # JSON/YAML/Table formatters
 │   ├── path/               # Job path translation (slash notation to Jenkins API URL segments)
+│   ├── report/             # Bug-report scrubbing and filing (dependency-free, shared with the sibling CLIs)
 │   ├── version/            # Build version info
 │   └── update/             # Self-update logic
 ├── Makefile
@@ -130,7 +134,11 @@ Jenkins encodes folder paths as `/job/folder/job/subfolder/job/name` in its API 
    - Add a `Long` description with examples to the command
    - Update `README.md` with the new command
    - Update `CLAUDE.md` if it's a commonly-used command
-   - Update the skill's `references/commands.md`
+   - Update `jenkins/SKILL.md`, `docs/llms.txt` (CI runs `scripts/check-llms.sh`, which fails if a
+     top-level command is missing from it) and `jenkins/references/commands.md`
+
+6. **Mark writes**: commands that change server state set `Annotations: map[string]string{"mutates": "true"}`
+   so `--read-only` blocks them; `agent_safety_manifest_test.go` fails until you review and update its digest.
 
 ## Code Style
 
@@ -178,8 +186,11 @@ This triggers GitHub Actions to:
 
 ## Reporting Issues
 
-- Use GitHub Issues
-- Include: CLI version (`jenkins version`), OS/arch, command that failed, error output
+- Quickest: `jenkins report-bug --title "what broke"` files a scrubbed, public issue with the last
+  failed command attached (coding agents do this automatically).
+- Or use GitHub Issues and include: CLI version (`jenkins version`), OS/arch, command that failed,
+  error output (remove tokens, server URLs and private job names)
+- Security problems: report privately (see [SECURITY.md](SECURITY.md))
 - For feature requests, describe the use case
 
 ## License
