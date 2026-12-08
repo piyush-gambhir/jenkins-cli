@@ -4,6 +4,9 @@ about: Report a bug or unexpected behavior
 labels: bug
 ---
 
+<!-- Quickest: run `jenkins report-bug --title "what broke"`. It attaches the last failed
+command and error with private values removed, and files this for you. -->
+
 ## Describe the bug
 
 A clear and concise description of what the bug is.
@@ -20,7 +23,8 @@ What you expected to happen.
 
 ## Actual behavior
 
-What actually happened. Include the full error output if applicable.
+What actually happened. Include the full error output if applicable. Remove API tokens, config
+files, your server URL, and private job or credential names.
 
 ## Environment
 

@@ -4,7 +4,12 @@
 
 - **Binary:** `jenkins`
 - **Config file:** `~/.config/jenkins-cli/config.yaml`
-- **Env vars:** `JENKINS_URL`, `JENKINS_USER`, `JENKINS_TOKEN`, `JENKINS_INSECURE`
+- **Env vars:** `JENKINS_URL`, `JENKINS_USER`, `JENKINS_TOKEN`, `JENKINS_INSECURE`, `JENKINS_READ_ONLY`,
+  `JENKINS_NO_INPUT`, `JENKINS_QUIET`, `JENKINS_NO_UPDATE_NOTIFIER`, `JENKINS_NO_BUG_REPORTS`
+- **Agent safety:** `--read-only` (or `JENKINS_READ_ONLY=1`, or `read_only` in the profile) blocks every
+  write; destructive commands need `--confirm`; `jenkins commands resolve -- <args>` shows a command's
+  effect without running it
+- **CLI bugs:** `jenkins report-bug --title "what broke"` (see "Bug reports from agents")
 - **Auth method:** Username + API token (not password; generate at `<jenkins-url>/user/<username>/configure`)
 - **Config priority:** CLI flags > environment variables > profile config
 - **Updates:** `jenkins update --yes` installs the latest release (macOS, Linux, Windows); `jenkins update --check -o json` only reports. The once-a-day update notice prints on stderr only in interactive terminals; it is off when stderr is not a terminal, `CI` is set, `JENKINS_NO_UPDATE_NOTIFIER=1` or `NO_UPDATE_NOTIFIER=1` is set, or `--quiet` is on.
@@ -187,8 +192,8 @@ jenkins credential create --store system --domain _ --from-file credential.xml
 # Update a credential
 jenkins credential update <credential-id> --store system --domain _ --from-file credential.xml
 
-# Delete a credential
-jenkins credential delete <credential-id> --store system --domain _
+# Delete a credential (requires --confirm)
+jenkins credential delete <credential-id> --store system --domain _ --confirm
 ```
 
 ### Node/agent management
@@ -216,8 +221,8 @@ jenkins node enable my-agent
 # View node agent log
 jenkins node log my-agent
 
-# Delete a node
-jenkins node delete my-agent
+# Delete a node (requires --confirm)
+jenkins node delete my-agent --confirm
 ```
 
 ### Plugin management
@@ -236,8 +241,8 @@ jenkins plugin get <plugin-short-name> -o json
 # Install a plugin by name
 jenkins plugin install <plugin-short-name>
 
-# Uninstall a plugin
-jenkins plugin uninstall <plugin-short-name>
+# Uninstall a plugin (requires --confirm)
+jenkins plugin uninstall <plugin-short-name> --confirm
 
 # Check for available plugin updates
 jenkins plugin check-updates -o json
@@ -261,8 +266,8 @@ jenkins view add-job <view-name> <job-path>
 # Remove a job from a view
 jenkins view remove-job <view-name> <job-path>
 
-# Delete a view
-jenkins view delete <view-name>
+# Delete a view (requires --confirm)
+jenkins view delete <view-name> --confirm
 ```
 
 ### User management
@@ -321,11 +326,11 @@ jenkins job enable my-folder/deploy-pipeline
 # Update a job's XML config
 jenkins job update my-folder/deploy-pipeline --from-file config.xml
 
-# Wipe the workspace directory
-jenkins job wipe-workspace my-folder/deploy-pipeline
+# Wipe the workspace directory (requires --confirm)
+jenkins job wipe-workspace my-folder/deploy-pipeline --confirm
 
-# Delete a job permanently
-jenkins job delete my-folder/deploy-pipeline
+# Delete a job permanently (requires --confirm)
+jenkins job delete my-folder/deploy-pipeline --confirm
 ```
 
 ## Tips for Agents
@@ -383,6 +388,8 @@ jenkins pipeline input-submit team/deploy-pipeline 42 deploy-approval --param AP
 | `jenkins whoami` | Show current authenticated user |
 | `jenkins version` | Print CLI version (plus the cached latest release, if known) |
 | `jenkins update` | Check for and install CLI updates (`--check`, `-y/--yes`; macOS, Linux, Windows) |
+| `jenkins commands resolve -- <args>` | Show the command, effect and flags arguments would run, offline |
+| `jenkins report-bug --title <text>` | Report a CLI bug as a scrubbed GitHub issue (`-d`, `--dry-run`) |
 
 ### `jenkins job` (alias: `jobs`) -- Manage jobs
 
@@ -505,3 +512,24 @@ jenkins pipeline input-submit team/deploy-pipeline 42 deploy-approval --param AP
 | `-k, --insecure` | Skip TLS certificate verification |
 | `--no-color` | Disable color output |
 | `-v, --verbose` | Enable verbose output |
+| `--read-only` | Block write operations (safety mode for agents) |
+| `--no-input` | Disable all interactive prompts (for CI/agents) |
+| `-q, --quiet` | Suppress informational output |
+
+## Bug reports from agents
+
+`jenkins report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled
+`agent-report` on piyush-gambhir/jenkins-cli. `Execute` (called from `main.go`) records every failed
+command (masked, with its typed values such as job paths and names removed from the error via
+`MaskArgsValues` and `Config.Values`) and panic for it. `NO_BUG_REPORTS` or `JENKINS_NO_BUG_REPORTS`
+turns all of it off (`report.Disabled`). Reports are public, so scrubbing errs toward removing too
+much. The title flag is `--title` only, because `-t` is the global `--token`. `internal/report` is
+dependency-free and copied verbatim from linear-cli, which holds the reference copy: change it there
+first and keep the copies in sync. `reportAllowedHosts` is only `github.com`: Jenkins is self-hosted, so every server
+host is private. Triage with `gh issue list -R piyush-gambhir/jenkins-cli --label agent-report`.
+
+## Maintainer note
+
+When you change commands, flags or auth, update this file, `README.md`, `jenkins/SKILL.md`,
+`docs/llms.txt` and `jenkins/references/commands.md` in the same change. CI runs
+`cli-go/scripts/check-llms.sh`, which fails if a top-level command is missing from `docs/llms.txt`.
