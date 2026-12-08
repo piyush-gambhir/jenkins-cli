@@ -4,9 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"regexp"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
@@ -77,8 +75,13 @@ The last failed jenkins command (if it failed in the last 15 minutes) is
 attached automatically. Everything is scrubbed before it leaves your machine:
 the command keeps only its words and flag names, and tokens, emails, URLs,
 hosts, IPs, ids, issue keys and quoted text are removed from the error and from
-your title and description. The report includes the CLI version, OS and auth
-method, never your server, jobs or account.
+your title and description, as are the values you typed if the server echoes
+them back. The report includes the CLI version, OS and auth method, never your
+server, jobs or account.
+
+Reports are public. To turn reporting off, set NO_BUG_REPORTS=1 (every CLI by
+this author) or JENKINS_NO_BUG_REPORTS=1 (this one): nothing is recorded and
+report-bug refuses to file.
 
 Filed with the GitHub CLI (gh) when it is installed and signed in; an open
 report with the same title gets a comment instead of a duplicate. Without gh,
@@ -159,8 +162,9 @@ func failedRecently(at string) bool {
 	return err == nil && time.Since(t) < recentFailure
 }
 
-// maskedCommandLine renders args with every value replaced, for bug reports.
-func maskedCommandLine(args []string) string {
+// maskedCommandLine renders args with every value replaced, for bug reports,
+// and returns the values so they can be removed from the error text too.
+func maskedCommandLine(args []string) (string, []string) {
 	cur := rootCmd
 	isCommand := func(word string, _ int) bool {
 		if sub := subcommand(cur, word); sub != nil {
@@ -185,54 +189,20 @@ func maskedCommandLine(args []string) string {
 		}
 		return false
 	}
-	return report.MaskArgs("jenkins", args, isCommand, takesValue)
+	return report.MaskArgsValues("jenkins", args, isCommand, takesValue)
 }
 
-// recordFailure keeps a scrubbed copy of a failed command for report-bug.
+// recordFailure keeps a scrubbed copy of a failed command for report-bug. The
+// values typed on the command (job names, paths, URLs, ...) are removed from
+// the error too: the API echoes them back.
 func recordFailure(args []string, err error) {
 	if len(args) > 0 && (args[0] == "report-bug" || args[0] == "bug" || args[0] == "report") {
 		return
 	}
-	if err == nil {
-		return
-	}
-	report.RecordFailure(reportConfig(), maskedCommandLine(args), errors.New(scrubArgValues(args, err.Error())))
-}
-
-// scrubArgValues removes the values the user passed (job names, paths, URLs,
-// ...) from an error message: the API echoes them back, and names of private
-// resources would otherwise survive report.Scrub.
-func scrubArgValues(args []string, msg string) string {
-	cur := rootCmd
-	var vals []string
-	for _, a := range args {
-		if strings.HasPrefix(a, "-") && len(a) > 1 {
-			if _, v, ok := strings.Cut(a, "="); ok {
-				vals = append(vals, v)
-			}
-			continue
-		}
-		if sub := subcommand(cur, a); sub != nil {
-			cur = sub
-			continue
-		}
-		vals = append(vals, a)
-	}
-	var cands []string
-	for _, v := range vals {
-		cands = append(cands, v)
-		cands = append(cands, strings.FieldsFunc(v, func(r rune) bool { return r == '/' || r == ':' || r == ',' })...)
-	}
-	sort.Slice(cands, func(i, j int) bool { return len(cands[i]) > len(cands[j]) })
-	for _, v := range cands {
-		if len(v) < 3 || strings.Trim(v, "0123456789") == "" || slices.Contains([]string{"json", "yaml", "table", "true", "false"}, strings.ToLower(v)) {
-			continue
-		}
-		re := regexp.MustCompile(`(^|[^\w.-])` + regexp.QuoteMeta(v) + `($|[^\w.-])`)
-		// twice: adjacent matches share a separator. \x00 cannot match a later value.
-		msg = re.ReplaceAllString(re.ReplaceAllString(msg, "${1}\x00${2}"), "${1}\x00${2}")
-	}
-	return strings.ReplaceAll(msg, "\x00", "<value>")
+	rc := reportConfig()
+	masked, values := maskedCommandLine(args)
+	rc.Values = values
+	report.RecordFailure(rc, masked, err)
 }
 
 func subcommand(c *cobra.Command, word string) *cobra.Command {

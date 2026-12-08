@@ -111,10 +111,12 @@ jenkins report-bug --title "<one line: what broke>" -d "<what you ran, expected,
 ```
 
 Use `--title` (not `-t`, which is `--token`). The last failed command and its error are attached and
-scrubbed automatically (values, job names, ids, emails, hosts, tokens removed); it prints the issue
-URL. Don't report login or permission problems (401/403), your own invalid input, a failing build
-(that's the job, not the CLI), or Jenkins outages (HTTP 5xx). Keep private data out of the title and
-description.
+scrubbed automatically (values you typed, job names, ids, numbers, emails, hosts, tokens removed); it
+prints the issue URL. Reports are **public**: describe the behavior, never the data. No server, job,
+folder, node, view or people names, and no ids in the title or description. Don't report login or
+permission problems (401/403), your own invalid input, a failing build (that's the job, not the CLI),
+or Jenkins outages (HTTP 5xx). If it says bug reports are turned off (`NO_BUG_REPORTS` or
+`JENKINS_NO_BUG_REPORTS`), don't report and don't work around it.
 
 ## Errors
 

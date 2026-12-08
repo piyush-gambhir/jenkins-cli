@@ -186,8 +186,8 @@ This triggers GitHub Actions to:
 
 ## Reporting Issues
 
-- Quickest: `jenkins report-bug --title "what broke"` files a scrubbed issue with the last failed
-  command attached (coding agents do this automatically).
+- Quickest: `jenkins report-bug --title "what broke"` files a scrubbed, public issue with the last
+  failed command attached (coding agents do this automatically).
 - Or use GitHub Issues and include: CLI version (`jenkins version`), OS/arch, command that failed,
   error output (remove tokens, server URLs and private job names)
 - Security problems: report privately (see [SECURITY.md](SECURITY.md))

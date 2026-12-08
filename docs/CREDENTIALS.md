@@ -387,6 +387,7 @@ Environment variables override config file values. CLI flags override environmen
 | `JENKINS_NO_INPUT` | Disable interactive prompts | `true` or `1` |
 | `JENKINS_QUIET` | Suppress informational output | `true` or `1` |
 | `JENKINS_NO_UPDATE_NOTIFIER` | Turn off the update notice (so do `NO_UPDATE_NOTIFIER` and `CI`) | any non-empty value |
+| `JENKINS_NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands (so does `NO_BUG_REPORTS`) | `1` |
 | `XDG_CONFIG_HOME` | Override config directory base | `/custom/config/path` |
 
 **Priority order (highest to lowest):**

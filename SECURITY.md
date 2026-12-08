@@ -19,6 +19,7 @@ public issue. You'll get a reply within a week.
 - `--insecure` / `JENKINS_INSECURE` turns off TLS certificate verification; use it only for servers
   you trust on a network you trust.
 - `jenkins update` verifies the SHA-256 checksum of the downloaded release.
-- `jenkins report-bug` files public GitHub issues. It scrubs tokens, emails, URLs, hosts, IPs, ids and
-  quoted text, removes the values you passed (job paths, names) from error text, keeps only command
-  words and flag names, and never includes your server, jobs or credentials.
+- `jenkins report-bug` files public GitHub issues. It scrubs tokens, emails, URLs, hosts, IPs, ids,
+  long numbers, names and quoted text, removes the values you passed (job paths, names) from error
+  text, keeps only command words and flag names, and never includes your server, jobs or credentials.
+  Turn it off with `NO_BUG_REPORTS=1` or `JENKINS_NO_BUG_REPORTS=1`.

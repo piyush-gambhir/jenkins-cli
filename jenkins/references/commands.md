@@ -90,7 +90,7 @@ stderr. It is off when stderr is not a terminal, `CI` is set, or
 
 ### `jenkins report-bug`
 
-Report a bug in the CLI itself as a scrubbed GitHub issue on piyush-gambhir/jenkins-cli. Aliases:
+Report a bug in the CLI itself as a scrubbed, public GitHub issue on piyush-gambhir/jenkins-cli. Aliases:
 `bug`, `report`. Needs no login and works under `--read-only`. Files through the GitHub CLI (`gh`)
 when it is signed in (an open report with the same title gets a comment instead), else prints a
 prefilled new-issue link. At most 5 reports a day.
@@ -104,7 +104,9 @@ prefilled new-issue link. At most 5 reports a day.
 | `--dry-run` | Show the report without filing it |
 
 The last failed command is masked (only command words and flag names) and its error is scrubbed of
-the values you passed, tokens, emails, URLs, hosts, IPs, ids and quoted text.
+the values you passed, tokens, emails, URLs, hosts, IPs, ids, long numbers, names and quoted text.
+Turn reporting off with `NO_BUG_REPORTS=1` (all CLIs) or `JENKINS_NO_BUG_REPORTS=1`: nothing is
+recorded and `report-bug` refuses to file.
 
 ```bash
 jenkins report-bug --title "build log --follow stops early" -d "It exited before the build finished"

@@ -145,6 +145,7 @@ Full list of recognized environment variables:
 | `JENKINS_NO_INPUT`  | Disable interactive prompts when set to `true` or `1` |
 | `JENKINS_QUIET`     | Suppress informational output when set to `true` or `1` |
 | `JENKINS_NO_UPDATE_NOTIFIER` | Turn off the update notice when set to any non-empty value (`NO_UPDATE_NOTIFIER` and `CI` do the same) |
+| `JENKINS_NO_BUG_REPORTS` | Turn off `report-bug` and the recording of failed commands (`NO_BUG_REPORTS` does the same) |
 | `XDG_CONFIG_HOME`   | If set, the config lives under `$XDG_CONFIG_HOME/jenkins-cli/` instead of `~/.config/jenkins-cli/` |
 
 ### Per-invocation flags (no stored profile needed)
@@ -917,7 +918,9 @@ jenkins system run-script --script 'Jenkins.instance.allItems.each { println it.
 
 ## Reporting bugs
 
-`jenkins report-bug --title "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on piyush-gambhir/jenkins-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The title flag is `--title` only: `-t` is the global `--token` flag, and the command refuses it. The last failed command (within 15 minutes; `--last` attaches an older one, `--no-last` none) and its error are attached. Everything is scrubbed first: the command keeps only command words and flag names; the values you passed (job paths, names), tokens, emails, URLs, hosts, IPs, ids and quoted text are removed from the error. The report includes the CLI version, OS and auth method, never your server, jobs or account. An open report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows the report without filing (`-o json` gives `{"title", "body", "repo"}`). Use it for CLI bugs, not for auth, permission, input, failing builds or Jenkins outage errors.
+`jenkins report-bug --title "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on piyush-gambhir/jenkins-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The title flag is `--title` only: `-t` is the global `--token` flag, and the command refuses it. The last failed command (within 15 minutes; `--last` attaches an older one, `--no-last` none) and its error are attached. Everything is scrubbed first: the command keeps only command words and flag names; the values typed on it (job paths, names) are also removed from the error, as are tokens, emails, URLs, hosts, IPs, ids, numbers of 6+ digits, names after words like "job", "folder" or "user", bracketed and quoted text, and non-English words. The report includes the CLI version, OS and auth method, never your server, jobs or account. Reports are public: keep names and ids out of the title and description. An open report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows the report without filing (`-o json` gives `{"title", "body", "repo"}`). Use it for CLI bugs, not for auth, permission, input, failing builds or Jenkins outage errors.
+
+Turn reporting off with `NO_BUG_REPORTS=1` (every CLI that has report-bug) or `JENKINS_NO_BUG_REPORTS=1`: no failure is recorded and `report-bug` refuses to file.
 
 ## Output formats
 

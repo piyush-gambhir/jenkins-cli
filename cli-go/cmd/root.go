@@ -17,6 +17,7 @@ import (
 	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/client"
 	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/config"
 	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/output"
+	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/report"
 	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/update"
 	"github.com/piyush-gambhir/jenkins-cli/cli-go/internal/version"
 )
@@ -273,7 +274,10 @@ func Execute() {
 		if r := recover(); r != nil {
 			err := fmt.Errorf("panic: %v\n%s", r, debug.Stack())
 			recordFailure(os.Args[1:], err)
-			fmt.Fprintf(os.Stderr, "jenkins crashed: %v\nThis is a bug. Report it (details are scrubbed first):\n  jenkins report-bug --title \"crash: <what you ran>\"\n", r)
+			fmt.Fprintf(os.Stderr, "jenkins crashed: %v\n", r)
+			if off, _ := report.Disabled("jenkins"); !off {
+				fmt.Fprintf(os.Stderr, "This is a bug. Report it (details are scrubbed first):\n  jenkins report-bug --title \"crash: <what you ran>\"\n")
+			}
 			os.Exit(2)
 		}
 	}()

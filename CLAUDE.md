@@ -5,7 +5,7 @@
 - **Binary:** `jenkins`
 - **Config file:** `~/.config/jenkins-cli/config.yaml`
 - **Env vars:** `JENKINS_URL`, `JENKINS_USER`, `JENKINS_TOKEN`, `JENKINS_INSECURE`, `JENKINS_READ_ONLY`,
-  `JENKINS_NO_INPUT`, `JENKINS_QUIET`, `JENKINS_NO_UPDATE_NOTIFIER`
+  `JENKINS_NO_INPUT`, `JENKINS_QUIET`, `JENKINS_NO_UPDATE_NOTIFIER`, `JENKINS_NO_BUG_REPORTS`
 - **Agent safety:** `--read-only` (or `JENKINS_READ_ONLY=1`, or `read_only` in the profile) blocks every
   write; destructive commands need `--confirm`; `jenkins commands resolve -- <args>` shows a command's
   effect without running it
@@ -520,10 +520,12 @@ jenkins pipeline input-submit team/deploy-pipeline 42 deploy-approval --param AP
 
 `jenkins report-bug` (`cmd/report.go`, `internal/report`) files scrubbed GitHub issues labeled
 `agent-report` on piyush-gambhir/jenkins-cli. `Execute` (called from `main.go`) records every failed
-command (masked) and panic for it; `recordFailure` also strips the user's argument values (job paths,
-names) from the error text before `report.Scrub` runs. The title flag is `--title` only, because `-t`
-is the global `--token`. `internal/report` is dependency-free and copied verbatim from linear-cli; keep
-the copies in sync. `reportAllowedHosts` is only `github.com`: Jenkins is self-hosted, so every server
+command (masked, with its typed values such as job paths and names removed from the error via
+`MaskArgsValues` and `Config.Values`) and panic for it. `NO_BUG_REPORTS` or `JENKINS_NO_BUG_REPORTS`
+turns all of it off (`report.Disabled`). Reports are public, so scrubbing errs toward removing too
+much. The title flag is `--title` only, because `-t` is the global `--token`. `internal/report` is
+dependency-free and copied verbatim from linear-cli, which holds the reference copy: change it there
+first and keep the copies in sync. `reportAllowedHosts` is only `github.com`: Jenkins is self-hosted, so every server
 host is private. Triage with `gh issue list -R piyush-gambhir/jenkins-cli --label agent-report`.
 
 ## Maintainer note

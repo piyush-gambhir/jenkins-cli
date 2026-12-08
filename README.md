@@ -1203,8 +1203,9 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines
   a request is sent, including triggering builds.
 - `--no-input` (or `JENKINS_NO_INPUT=1`) never prompts; destructive commands need `--confirm`.
 - `jenkins commands resolve -- <args>` says whether a command line would read or write, without running it.
-- `jenkins report-bug --title "what broke"` files a scrubbed GitHub issue (with the last failed command
-  attached) so agents can report CLI bugs as they hit them.
+- `jenkins report-bug --title "what broke"` files a scrubbed, public GitHub issue (with the last failed
+  command attached) so agents can report CLI bugs as they hit them. Preview with `--dry-run`; turn it
+  off with `NO_BUG_REPORTS=1` (all CLIs) or `JENKINS_NO_BUG_REPORTS=1`.
 - Agent skill: [jenkins/SKILL.md](jenkins/SKILL.md). LLM manual: [docs/llms.txt](docs/llms.txt).
   Security and credential storage: [SECURITY.md](SECURITY.md).
 
