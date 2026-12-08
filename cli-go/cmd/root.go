@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -91,6 +92,9 @@ Claude Code skill: https://github.com/piyush-gambhir/jenkins-cli/blob/main/jenki
 
 		if err := loadConfig(cmd); err != nil {
 			return err
+		}
+		if cmd.Annotations["no-client"] == "true" {
+			return nil
 		}
 
 		profile, err := resolveProfile(cmd)
@@ -265,12 +269,22 @@ func RootCmd() *cobra.Command {
 }
 
 func Execute() {
+	defer func() {
+		if r := recover(); r != nil {
+			err := fmt.Errorf("panic: %v\n%s", r, debug.Stack())
+			recordFailure(os.Args[1:], err)
+			fmt.Fprintf(os.Stderr, "jenkins crashed: %v\nThis is a bug. Report it (details are scrubbed first):\n  jenkins report-bug --title \"crash: <what you ran>\"\n", r)
+			os.Exit(2)
+		}
+	}()
 	if err := rootCmd.Execute(); err != nil {
+		recordFailure(os.Args[1:], err)
 		statusCode := 0
 		if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 			statusCode = apiErr.StatusCode
 		}
-		output.WriteError(os.Stderr, outFormat, err, statusCode)
+		outFmt, _ := output.ParseFormat(OutputFormat)
+		output.WriteError(os.Stderr, outFmt, err, statusCode)
 		os.Exit(1)
 	}
 }
@@ -288,6 +302,7 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&noInputFlag, "no-input", false, "Disable all interactive prompts (for CI/agent use)")
 	rootCmd.PersistentFlags().BoolVarP(&quietFlag, "quiet", "q", false, "Suppress informational output")
 
+	rootCmd.AddCommand(newReportBugCmd())
 	rootCmd.AddCommand(newCommandsCmd())
 	rootCmd.AddCommand(newVersionCmd())
 	rootCmd.AddCommand(newLoginCmd())

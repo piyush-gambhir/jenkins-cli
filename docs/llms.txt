@@ -216,7 +216,7 @@ The CLI translates these to the underlying `job/.../job/...` API path for you.
 
 ## Commands
 
-Top-level commands: `login`, `status`, `whoami`, `version`, `update`, and the command groups `job`, `build`, `queue`, `node`, `view`, `plugin`, `credential`, `user`, `pipeline`, `system`.
+Top-level commands: `login`, `status`, `whoami`, `version`, `update`, `commands`, `report-bug`, and the command groups `job`, `build`, `queue`, `node`, `view`, `plugin`, `credential`, `user`, `pipeline`, `system`.
 
 Group aliases (interchangeable with the primary name):
 - `job` → `jobs`
@@ -277,6 +277,15 @@ Self-update from GitHub Releases (SHA-256 checksum-verified) on macOS, Linux, an
 jenkins update
 jenkins update --yes
 jenkins update --check -o json
+```
+
+```
+jenkins report-bug --title <text> [-d <text>] [--dry-run] [--last | --no-last]
+```
+Report a bug in the CLI itself as a scrubbed GitHub issue (see "Reporting bugs" below). No login needed; allowed under `--read-only`. Aliases: `bug`, `report`.
+```bash
+jenkins report-bug --title "build log --follow stops early" -d "Ran build log on a running build; it exited before the build finished"
+jenkins report-bug --title "crash on job list --recursive" --dry-run
 ```
 
 ### job, manage Jenkins jobs
@@ -905,6 +914,10 @@ jenkins system run-script --script 'println Jenkins.instance.numExecutors'
 jenkins system run-script --from-file cleanup.groovy
 jenkins system run-script --script 'Jenkins.instance.allItems.each { println it.fullName }'
 ```
+
+## Reporting bugs
+
+`jenkins report-bug --title "<what broke>" -d "<what you ran, expected, got>"` files a GitHub issue on piyush-gambhir/jenkins-cli (label `agent-report`) through `gh`, or prints a prefilled link without it. The title flag is `--title` only: `-t` is the global `--token` flag, and the command refuses it. The last failed command (within 15 minutes; `--last` attaches an older one, `--no-last` none) and its error are attached. Everything is scrubbed first: the command keeps only command words and flag names; the values you passed (job paths, names), tokens, emails, URLs, hosts, IPs, ids and quoted text are removed from the error. The report includes the CLI version, OS and auth method, never your server, jobs or account. An open report with the same title gets a comment instead. Limit: 5 a day. `--dry-run` shows the report without filing (`-o json` gives `{"title", "body", "repo"}`). Use it for CLI bugs, not for auth, permission, input, failing builds or Jenkins outage errors.
 
 ## Output formats
 
