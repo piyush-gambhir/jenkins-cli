@@ -45,7 +45,7 @@ place the `jenkins` binary in your `PATH`.
 
 ### Build from source
 
-Requires Go 1.27.4 or later; Go 1.27.4 is recommended.
+Requires Go 1.27.5 or later; Go 1.27.5 is recommended.
 
 ```bash
 git clone https://github.com/piyush-gambhir/jenkins-cli.git
