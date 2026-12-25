@@ -39,7 +39,7 @@ func TestCommandsResolve(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var out bytes.Buffer
-			root := rootCmd
+			root := newRootCmd()
 			root.SetOut(&out)
 			root.SetErr(&bytes.Buffer{})
 			root.SetArgs(append([]string{"commands", "resolve", "--"}, tc.args...))

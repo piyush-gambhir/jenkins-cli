@@ -390,7 +390,7 @@ func (c *Client) TriggerBuildAndWait(jobPath string, params map[string]string, t
 		if !b.Building {
 			return b, nil
 		}
-		if err := c.sleep(2 * time.Second); err != nil {
+		if err := c.sleep(c.getPollInterval()); err != nil {
 			return nil, err
 		}
 	}
@@ -423,7 +423,7 @@ func (c *Client) WaitForQueuedBuild(queueURL string, timeout time.Duration) (*Bu
 			return nil, fmt.Errorf("build was cancelled in queue")
 		}
 
-		if err := c.sleep(2 * time.Second); err != nil {
+		if err := c.sleep(c.getPollInterval()); err != nil {
 			return nil, err
 		}
 	}

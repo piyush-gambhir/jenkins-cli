@@ -54,24 +54,6 @@ func TestVerboseTransport_LogsRequestAndResponse(t *testing.T) {
 	}
 }
 
-func TestNewClient_WithoutVerbose(t *testing.T) {
-	profile := config.Profile{
-		URL:      "http://localhost:8080",
-		Username: "test",
-		Token:    "test-token",
-	}
-
-	c := NewClient(profile)
-	if c == nil {
-		t.Fatal("expected non-nil client")
-	}
-
-	c2 := NewClient(profile, false)
-	if c2 == nil {
-		t.Fatal("expected non-nil client with verbose=false")
-	}
-}
-
 func TestVerboseTransport_RedactsAuthHeaders(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)

@@ -46,10 +46,13 @@ var (
 	updateCheckGrace   = time.Second
 )
 
-var rootCmd = &cobra.Command{
-	Use:   "jenkins",
-	Short: "Jenkins CLI: manage Jenkins from the command line",
-	Long: `A comprehensive command-line interface for interacting with Jenkins CI/CD servers.
+var rootCmd = newRootCmd()
+
+func newRootCmd() *cobra.Command {
+	rootCmd := &cobra.Command{
+		Use:   "jenkins",
+		Short: "Jenkins CLI: manage Jenkins from the command line",
+		Long: `A comprehensive command-line interface for interacting with Jenkins CI/CD servers.
 
 Manage jobs, builds, nodes, plugins, credentials, pipelines, views, and
 system administration from the terminal. Designed for both human operators
@@ -67,58 +70,61 @@ Use "jenkins <command> --help" for detailed information about any command.
 
 Full command reference (for agents/LLMs): https://jenkins-cli.pages.dev/llms.txt
 Claude Code skill: https://github.com/piyush-gambhir/jenkins-cli/blob/main/jenkins/SKILL.md`,
-	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-		if envFlagEnabled("JENKINS_NO_INPUT") {
-			noInputFlag = true
-		}
-		if !cmd.Flags().Changed("quiet") {
-			quietFlag = envFlagEnabled("JENKINS_QUIET")
-		}
-
-		if runtime.GOOS == "windows" {
-			if execPath, err := update.ExecutablePath(); err == nil {
-				update.RemoveOldBinary(runtime.GOOS, execPath)
+		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+			if envFlagEnabled("JENKINS_NO_INPUT") {
+				noInputFlag = true
 			}
-		}
+			if !cmd.Flags().Changed("quiet") {
+				quietFlag = envFlagEnabled("JENKINS_QUIET")
+			}
 
-		topName := topLevelName(cmd)
-		startUpdateCheck(topName)
+			if runtime.GOOS == "windows" {
+				if execPath, err := update.ExecutablePath(); err == nil {
+					update.RemoveOldBinary(runtime.GOOS, execPath)
+				}
+			}
 
-		if skipsAuth(topName) {
+			topName := topLevelName(cmd)
+			startUpdateCheck(topName)
+
+			if skipsAuth(topName) {
+				return nil
+			}
+			if cmd.HasSubCommands() && cmd.Args == nil {
+				return nil
+			}
+
+			if err := loadConfig(cmd); err != nil {
+				return err
+			}
+			if cmd.Annotations["no-client"] == "true" {
+				return nil
+			}
+
+			profile, err := resolveProfile(cmd)
+			if err != nil {
+				return err
+			}
+
+			if err := setupJenkinsClient(cmd.Context(), &profile); err != nil {
+				return err
+			}
+
+			if err := checkPermissions(cmd, &profile); err != nil {
+				return err
+			}
+
 			return nil
-		}
-		if cmd.HasSubCommands() && cmd.Args == nil {
+		},
+		PersistentPostRunE: func(cmd *cobra.Command, args []string) error {
+			printUpdateNotice(cmd.ErrOrStderr())
 			return nil
-		}
-
-		if err := loadConfig(cmd); err != nil {
-			return err
-		}
-		if cmd.Annotations["no-client"] == "true" {
-			return nil
-		}
-
-		profile, err := resolveProfile(cmd)
-		if err != nil {
-			return err
-		}
-
-		if err := setupJenkinsClient(cmd.Context(), &profile); err != nil {
-			return err
-		}
-
-		if err := checkPermissions(cmd, &profile); err != nil {
-			return err
-		}
-
-		return nil
-	},
-	PersistentPostRunE: func(cmd *cobra.Command, args []string) error {
-		printUpdateNotice(cmd.ErrOrStderr())
-		return nil
-	},
-	SilenceUsage:  true,
-	SilenceErrors: true,
+		},
+		SilenceUsage:  true,
+		SilenceErrors: true,
+	}
+	configureRootCmd(rootCmd)
+	return rootCmd
 }
 
 func envFlagEnabled(name string) bool {
@@ -293,7 +299,7 @@ func Execute() {
 	}
 }
 
-func init() {
+func configureRootCmd(rootCmd *cobra.Command) {
 	rootCmd.PersistentFlags().StringVarP(&outputFormat, "output", "o", "", "Output format: table, json, yaml")
 	rootCmd.PersistentFlags().StringVar(&profileFlag, "profile", "", "Configuration profile to use")
 	rootCmd.PersistentFlags().StringVarP(&serverFlag, "server", "s", "", "Jenkins server URL")

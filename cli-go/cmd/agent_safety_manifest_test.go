@@ -40,7 +40,7 @@ func TestAgentSafetyCommandManifest(t *testing.T) {
 			walk(command)
 		}
 	}
-	walk(rootCmd)
+	walk(newRootCmd())
 	sort.Strings(entries)
 	digest := fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(entries, "\n"))))
 	const expectedDigest = "e69b366a868a7b877688ff6c31bf937aa66dfb075707fb2b0998a0084a094eaa"
