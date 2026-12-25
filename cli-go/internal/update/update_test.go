@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -323,5 +324,54 @@ func TestRemoveOldBinary(t *testing.T) {
 	RemoveOldBinary("windows", exe)
 	if _, err := os.Stat(exe + ".old"); !os.IsNotExist(err) {
 		t.Errorf("leftover %s.old was not removed: %v", exe, err)
+	}
+}
+
+func TestCheckForUpdateSkipsUnwritableConfigDir(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
+		t.Skip("needs POSIX permissions and a non-root user")
+	}
+	var hits atomic.Int32
+	stop := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		select {
+		case <-time.After(1500 * time.Millisecond):
+		case <-stop:
+		}
+		w.WriteHeader(http.StatusBadGateway)
+	}))
+	t.Cleanup(func() {
+		close(stop)
+		srv.Close()
+	})
+	old := releasesBaseURL
+	releasesBaseURL = srv.URL
+	t.Cleanup(func() { releasesBaseURL = old })
+
+	dir := t.TempDir()
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o755) })
+
+	start := time.Now()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_, _ = CheckForUpdate("0.2.8", dir, false)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+	}
+	elapsed := time.Since(start)
+	time.Sleep(25 * time.Millisecond)
+	t.Logf("unwritable config dir: elapsed=%v hits=%d", elapsed, hits.Load())
+	if hits.Load() != 0 {
+		t.Fatalf("expected 0 GitHub requests when cache cannot be written, got %d", hits.Load())
+	}
+	if elapsed > 300*time.Millisecond {
+		t.Fatalf("expected immediate return when cache cannot be written, waited %v", elapsed)
 	}
 }

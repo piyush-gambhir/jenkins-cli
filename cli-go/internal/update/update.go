@@ -76,7 +76,9 @@ func CheckForUpdate(currentVersion, configDir string, force bool) (*UpdateInfo, 
 		if info, ok := FreshCache(current, configDir); ok {
 			return info, nil
 		}
-		recordAttempt(configDir)
+		if err := recordAttempt(configDir); err != nil {
+			return nil, err
+		}
 	}
 	timeout := backgroundTimeout
 	if force {
@@ -91,23 +93,23 @@ func CheckForUpdate(currentVersion, configDir string, force bool) (*UpdateInfo, 
 	entry.LastChecked = time.Now().UTC().Format(time.RFC3339)
 	if err != nil {
 		entry.CheckError = err.Error()
-		writeEntry(configDir, entry)
+		_ = writeEntry(configDir, entry)
 		return nil, err
 	}
 	entry.CheckError = ""
 	entry.LatestVersion = latest
 	entry.ReleaseURL = ReleaseURL(latest)
-	writeEntry(configDir, entry)
+	_ = writeEntry(configDir, entry)
 	return infoFromEntry(current, entry), nil
 }
 
-func recordAttempt(configDir string) {
+func recordAttempt(configDir string) error {
 	entry, err := readEntry(configDir)
 	if err != nil {
 		entry = &cacheEntry{}
 	}
 	entry.LastChecked = time.Now().UTC().Format(time.RFC3339)
-	writeEntry(configDir, entry)
+	return writeEntry(configDir, entry)
 }
 
 func FreshCache(currentVersion, configDir string) (*UpdateInfo, bool) {
@@ -210,23 +212,33 @@ func readEntry(configDir string) (*cacheEntry, error) {
 	return &entry, nil
 }
 
-func writeEntry(configDir string, entry *cacheEntry) {
+func writeEntry(configDir string, entry *cacheEntry) error {
 	if err := os.MkdirAll(configDir, 0o700); err != nil {
-		return
+		return err
 	}
 	data, err := json.MarshalIndent(entry, "", "  ")
 	if err != nil {
-		return
+		return err
 	}
 	tmp, err := os.CreateTemp(configDir, ".update-check-*")
 	if err != nil {
-		return
+		return err
 	}
 	_, werr := tmp.Write(data)
 	cerr := tmp.Close()
-	if werr != nil || cerr != nil || os.Rename(tmp.Name(), filepath.Join(configDir, cacheFile)) != nil {
+	if werr != nil {
 		_ = os.Remove(tmp.Name())
+		return werr
 	}
+	if cerr != nil {
+		_ = os.Remove(tmp.Name())
+		return cerr
+	}
+	if err := os.Rename(tmp.Name(), filepath.Join(configDir, cacheFile)); err != nil {
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	return nil
 }
 
 func NotifierEnabled(getenv func(string) string, stderrIsTerminal, quiet bool, currentVersion, topCommand string) bool {
