@@ -1,3 +1,4 @@
+import { agentSetup } from '@/lib/agent-setup';
 import { source } from '@/lib/source';
 import { llms } from 'fumadocs-core/source';
 import { site } from '@/lib/site';
@@ -19,6 +20,6 @@ export async function GET() {
   );
 
   return new Response(
-    `${preamble}\n\n${index}\n\n## Related CLI projects\n\n${related}\n`,
+    `${preamble}\n\n${agentSetup}\n\n${index}\n\n## Related CLI projects\n\n${related}\n`,
   );
 }

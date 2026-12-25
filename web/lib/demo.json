@@ -1,34 +1,58 @@
 {
-  "tasks": [
-    {
-      "label": "See recent builds",
-      "command": "jenkins build list checkout --limit 6",
-      "output": "NUMBER  STATUS    TIMESTAMP            DURATION\n#215    SUCCESS   2026-12-18 09:44:10  5m 36s\n#214    FAILURE   2026-12-18 09:21:33  3m 26s\n#213    SUCCESS   2026-12-18 08:02:51  5m 41s\n#212    SUCCESS   2026-12-17 16:38:07  5m 37s\n#211    UNSTABLE  2026-12-17 14:15:46  5m 52s\n#210    SUCCESS   2026-12-17 11:09:22  5m 39s"
-    },
-    {
-      "label": "Find the stage that broke",
-      "command": "jenkins build stages checkout 214",
-      "output": "Pipeline: #214 (Status: FAILED, Duration: 3m 26s)\n\nSTAGE              STATUS        DURATION\nCheckout           SUCCESS       4.2s\nBuild              SUCCESS       1m 13s\nTest               FAILED        2m 8s\nDeploy to staging  NOT_EXECUTED  0ms"
-    },
-    {
-      "label": "Read a build log",
-      "command": "jenkins build log smoke-tests 88",
-      "output": "Started by timer\nRunning as SYSTEM\nBuilding remotely on linux-1 in workspace /home/jenkins/workspace/smoke-tests\n[smoke-tests] $ /bin/sh -xe /tmp/jenkins4711.sh\n+ ./smoke.sh https://staging.example.com\nok    sign in\nok    add to cart\nFAIL  pay by card: expected 200, got 502\nBuild step 'Execute shell' marked build as failure\nFinished: FAILURE"
-    },
-    {
-      "label": "Start a build",
-      "command": "jenkins job build checkout --param ENV=staging",
-      "output": "Build triggered for \"checkout\".\nQueue URL: https://jenkins.example.com/queue/item/881/"
-    }
-  ],
-  "formats": {
-    "command": "jenkins view list",
-    "table": "NAME     URL                                        DESCRIPTION\nall      https://jenkins.example.com/\nShop     https://jenkins.example.com/view/Shop/     Checkout, cart and payments\nNightly  https://jenkins.example.com/view/Nightly/  Jobs that run overnight",
-    "json": "[\n  {\n    \"name\": \"all\",\n    \"url\": \"https://jenkins.example.com/\",\n    \"description\": \"\",\n    \"jobs\": null\n  },\n  {\n    \"name\": \"Shop\",\n    \"url\": \"https://jenkins.example.com/view/Shop/\",\n    \"description\": \"Checkout, cart and payments\",\n    \"jobs\": null\n  },\n  {\n    \"name\": \"Nightly\",\n    \"url\": \"https://jenkins.example.com/view/Nightly/\",\n    \"description\": \"Jobs that run overnight\",\n    \"jobs\": null\n  }\n]",
-    "yaml": "- name: all\n  url: https://jenkins.example.com/\n  description: \"\"\n  jobs: []\n- name: Shop\n  url: https://jenkins.example.com/view/Shop/\n  description: Checkout, cart and payments\n  jobs: []\n- name: Nightly\n  url: https://jenkins.example.com/view/Nightly/\n  description: Jobs that run overnight\n  jobs: []"
-  },
   "refused": {
     "command": "jenkins --read-only job delete checkout",
     "output": "Error: command 'jenkins job delete' is blocked in read-only mode; remove read_only from the profile or disable the read-only environment setting to permit writes"
+  },
+  "sessions": [
+    {
+      "ask": "Why did build 214 fail?",
+      "steps": [
+        {
+          "command": "jenkins build stages checkout 214",
+          "output": "Pipeline: #214 (Status: FAILED, Duration: 3m 26s)\n\nSTAGE              STATUS        DURATION\nCheckout           SUCCESS       4.2s\nBuild              SUCCESS       1m 13s\nTest               FAILED        2m 8s\nDeploy to staging  NOT_EXECUTED  0ms"
+        },
+        {
+          "command": "jenkins build log checkout 214 | grep '^FAIL'",
+          "output": "FAIL  cart applies a coupon: expected 1999, got 2000"
+        }
+      ],
+      "answer": "A test, not the build itself. The coupon test expected 1999 and got 2000, so the deploy to staging never ran."
+    },
+    {
+      "ask": "Is checkout passing again?",
+      "steps": [
+        {
+          "command": "jenkins build list checkout --limit 3 -o json | jq -c '.[] | {number, result}'",
+          "output": "{\"number\":215,\"result\":\"SUCCESS\"}\n{\"number\":214,\"result\":\"FAILURE\"}\n{\"number\":213,\"result\":\"SUCCESS\"}"
+        }
+      ],
+      "answer": "Yes. Build 215 passed straight after 214 failed."
+    },
+    {
+      "ask": "Put checkout on staging",
+      "steps": [
+        {
+          "command": "jenkins job build checkout --param ENV=staging",
+          "output": "Build triggered for \"checkout\".\nQueue URL: https://jenkins.example.com/queue/item/881/"
+        }
+      ],
+      "answer": "The build is in the queue. I’ll follow it and tell you when it’s done."
+    }
+  ],
+  "resolve": {
+    "command": "jenkins commands resolve -- job delete checkout | jq -c '{command, effect}'",
+    "output": "{\"command\":\"jenkins job delete\",\"effect\":\"remote_write\"}"
+  },
+  "error": {
+    "command": "jenkins job get missing -o json",
+    "output": "{\"error\":\"getting job: getting job: jenkins API error: 404 Not Found (status 404): {}\",\"status_code\":404}"
+  },
+  "noinput": {
+    "command": "jenkins --no-input job delete checkout",
+    "output": "Error: interactive input required but --no-input is set. Use --confirm for destructive operations."
+  },
+  "hand": {
+    "command": "jenkins build list checkout --limit 6",
+    "output": "NUMBER  STATUS    TIMESTAMP            DURATION\n#215    SUCCESS   2026-12-18 09:44:10  5m 36s\n#214    FAILURE   2026-12-18 09:21:33  3m 26s\n#213    SUCCESS   2026-12-18 08:02:51  5m 41s\n#212    SUCCESS   2026-12-17 16:38:07  5m 37s\n#211    UNSTABLE  2026-12-17 14:15:46  5m 52s\n#210    SUCCESS   2026-12-17 11:09:22  5m 39s"
   }
 }
