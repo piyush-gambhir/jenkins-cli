@@ -34,8 +34,8 @@ Examples:
 				return fmt.Errorf("getting server status: %w", err)
 			}
 
-			version, err := jenkinsClient.GetServerVersion()
-			if err != nil {
+			version := info.Version
+			if version == "" {
 				version = "unknown"
 			}
 
