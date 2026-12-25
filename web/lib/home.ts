@@ -3,8 +3,7 @@ import { site } from './site';
 /** The words on the home page. */
 export const home = {
   lede:
-    'Start builds, follow their logs and find out what failed, without the Jenkins web page.',
-  platforms: 'For macOS and Linux.',
+    'Your agent can start a build, follow the log and tell you which test broke. You never have to open Jenkins.',
   installNote: 'This gets the latest release and puts it on your machine.',
   structuredDescription: site.description,
   keywords: [
@@ -15,6 +14,15 @@ export const home = {
     'terminal automation',
     'jenkins automation',
   ],
+  agent: {
+    service: 'Jenkins',
+    skillPath: 'jenkins/SKILL.md',
+    skillCommand: 'npx skills add piyush-gambhir/jenkins-cli@jenkins',
+    loginCommand: 'jenkins login',
+    checkCommand: 'jenkins whoami -o json',
+    resolveCommand: 'jenkins commands resolve -- job delete checkout',
+    envPrefix: 'JENKINS',
+  },
   coversIntro: 'From a single build to the whole server.',
   areas: [
     {
@@ -40,7 +48,7 @@ export const home = {
   ],
   steps: [
     {
-      title: 'Connect',
+      title: 'Sign in',
       body: 'Enter your Jenkins address, username and API token.',
       command: 'jenkins login',
     },
