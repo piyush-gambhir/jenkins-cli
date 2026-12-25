@@ -2,9 +2,9 @@ export const site = {
   name: 'Jenkins CLI',
   binary: 'jenkins',
   repo: 'piyush-gambhir/jenkins-cli',
-  tagline: 'Jenkins from your terminal',
+  tagline: 'Give your agent Jenkins',
   description:
-    'An independent, unofficial open-source CLI for Jenkins. Manage jobs, builds, agents, queues, views, plugins, credentials, pipelines, and system operations, built for humans and coding agents alike.',
+    'An independent, unofficial open-source CLI for Jenkins. Manage jobs, builds, agents, queues, views, plugins, credentials, pipelines, and system operations, built for coding agents first.',
   accent: 'oklch(0.71 0.16 30)',
   accentHex: '#f57663',
   installCommand:
