@@ -62,21 +62,6 @@ func TestNoInputFlag_BlocksConfirmPrompt(t *testing.T) {
 	}
 }
 
-func TestQuietFlag_Variable(t *testing.T) {
-	origQuiet := quietFlag
-	defer func() { quietFlag = origQuiet }()
-
-	quietFlag = true
-	if !quietFlag {
-		t.Fatal("expected quietFlag to be true")
-	}
-
-	quietFlag = false
-	if quietFlag {
-		t.Fatal("expected quietFlag to be false")
-	}
-}
-
 func TestNoInputFlag_AllowsWithConfirm(t *testing.T) {
 	origNoInput := noInputFlag
 	defer func() { noInputFlag = origNoInput }()

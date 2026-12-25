@@ -55,14 +55,17 @@ func (t *verboseTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	return resp, err
 }
 
+const defaultPollInterval = 2 * time.Second
+
 type Client struct {
-	ctx        context.Context
-	baseURL    string
-	username   string
-	token      string
-	httpClient *http.Client
-	cache      crumbCache
-	insecure   bool
+	ctx          context.Context
+	baseURL      string
+	username     string
+	token        string
+	httpClient   *http.Client
+	cache        crumbCache
+	insecure     bool
+	pollInterval time.Duration
 }
 
 // pooledReadsTransport reuses connections for idempotent requests and sends
@@ -134,6 +137,18 @@ func (c *Client) SetContext(ctx context.Context) {
 		ctx = context.Background()
 	}
 	c.ctx = ctx
+}
+
+// SetPollInterval overrides the wait polling interval (values <= 0 use defaultPollInterval).
+func (c *Client) SetPollInterval(d time.Duration) {
+	c.pollInterval = d
+}
+
+func (c *Client) getPollInterval() time.Duration {
+	if c.pollInterval > 0 {
+		return c.pollInterval
+	}
+	return defaultPollInterval
 }
 
 func (c *Client) sleep(d time.Duration) error {
