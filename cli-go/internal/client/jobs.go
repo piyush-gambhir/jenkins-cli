@@ -1,10 +1,15 @@
 package client
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	jpath "github.com/piyush-gambhir/jenkins-cli/cli-go/internal/path"
@@ -82,29 +87,109 @@ func (c *Client) ListJobs(folder string) ([]Job, error) {
 	return resp.Jobs, nil
 }
 
+// listJobsConcurrency bounds in-flight folder requests during a recursive
+// listing. Small enough to be a polite burst for a large instance, and equal
+// to the transport's per-host idle pool so every worker reuses a connection.
+const listJobsConcurrency = 8
+
 func (c *Client) ListJobsRecursive(folder string) ([]Job, error) {
-	jobs, err := c.ListJobs(folder)
+	w := &jobWalker{c: c, sem: make(chan struct{}, listJobsConcurrency)}
+	return w.walk(folder)
+}
+
+// errWalkAborted marks folders skipped because another folder already failed.
+var errWalkAborted = errors.New("recursive job listing aborted")
+
+// retryableDrop reports whether err is a connection-level failure (reset,
+// EOF, refused) rather than an HTTP error status, a timeout, or cancellation.
+func retryableDrop(err error) bool {
+	if err == nil {
+		return false
+	}
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		return false
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return false
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return false
+	}
+	var urlErr *url.Error
+	return errors.As(err, &urlErr)
+}
+
+// jobWalker lists folders concurrently while keeping the output in the same
+// depth-first order as a sequential walk. The semaphore is held only around
+// each HTTP request, never while waiting for children, so it cannot deadlock.
+type jobWalker struct {
+	c      *Client
+	sem    chan struct{}
+	failed atomic.Bool
+}
+
+func (w *jobWalker) walk(folder string) ([]Job, error) {
+	if w.failed.Load() {
+		return nil, errWalkAborted
+	}
+	w.sem <- struct{}{}
+	jobs, err := w.c.ListJobs(folder)
+	if retryableDrop(err) && w.c.ctx.Err() == nil {
+		// A large listing makes many requests; one reset socket should
+		// not fail all of them. The folder GET is idempotent, so retry
+		// once on a connection-level failure.
+		jobs, err = w.c.ListJobs(folder)
+	}
+	<-w.sem
 	if err != nil {
+		w.failed.Store(true)
 		return nil, err
 	}
 
-	var result []Job
-	for _, j := range jobs {
-		if isFolder(j) {
-			prefix := j.Name
-			if folder != "" {
-				prefix = folder + "/" + j.Name
-			}
-			children, err := c.ListJobsRecursive(prefix)
-			if err != nil {
-				return nil, err
-			}
-			result = append(result, children...)
-		} else {
-			result = append(result, j)
-		}
+	type subtree struct {
+		jobs []Job
+		err  error
 	}
+	subs := make([]subtree, len(jobs))
+	var wg sync.WaitGroup
+	for i, j := range jobs {
+		if !isFolder(j) {
+			continue
+		}
+		prefix := j.Name
+		if folder != "" {
+			prefix = folder + "/" + j.Name
+		}
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			subs[i].jobs, subs[i].err = w.walk(prefix)
+		}()
+	}
+	wg.Wait()
 
+	var result []Job
+	var firstErr error
+	for i, j := range jobs {
+		if !isFolder(j) {
+			result = append(result, j)
+			continue
+		}
+		if err := subs[i].err; err != nil {
+			// Report the first real failure in depth-first order, not a
+			// sibling that was merely skipped because of it.
+			if firstErr == nil || (errors.Is(firstErr, errWalkAborted) && !errors.Is(err, errWalkAborted)) {
+				firstErr = err
+			}
+			continue
+		}
+		result = append(result, subs[i].jobs...)
+	}
+	if firstErr != nil {
+		return nil, firstErr
+	}
 	return result, nil
 }
 
