@@ -65,24 +65,52 @@ type Client struct {
 	insecure   bool
 }
 
-func NewClient(profile config.Profile, verbose ...bool) *Client {
-	transport := &http.Transport{
-		DialContext: (&net.Dialer{
-			Timeout:   10 * time.Second,
-			KeepAlive: 30 * time.Second,
-		}).DialContext,
-		MaxIdleConns:        10,
-		IdleConnTimeout:     30 * time.Second,
-		TLSHandshakeTimeout: 10 * time.Second,
-		DisableKeepAlives:   true,
-		TLSClientConfig: &tls.Config{
-			InsecureSkipVerify: profile.Insecure,
-		},
-	}
+// pooledReadsTransport reuses connections for idempotent requests and sends
+// everything else on a fresh connection.
+//
+// Multi-request commands (recursive job listing, queue and build polling, log
+// streaming, crumb fetches) otherwise pay a new TCP and TLS handshake per
+// request. net/http transparently retries an idempotent request when a pooled
+// connection turns out to be dead, but it cannot retry a POST whose bytes
+// were already written, so a server that silently drops an idle connection
+// would turn a write into an ambiguous failure. Writes therefore keep the
+// previous one-connection-per-request behavior.
+type pooledReadsTransport struct {
+	reads  http.RoundTripper
+	writes http.RoundTripper
+}
 
-	var rt http.RoundTripper = transport
+func (t *pooledReadsTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	switch req.Method {
+	case "", http.MethodGet, http.MethodHead, http.MethodOptions:
+		return t.reads.RoundTrip(req)
+	default:
+		return t.writes.RoundTrip(req)
+	}
+}
+
+func NewClient(profile config.Profile, verbose ...bool) *Client {
+	newTransport := func() *http.Transport {
+		return &http.Transport{
+			DialContext: (&net.Dialer{
+				Timeout:   10 * time.Second,
+				KeepAlive: 30 * time.Second,
+			}).DialContext,
+			MaxIdleConns:        10,
+			MaxIdleConnsPerHost: listJobsConcurrency,
+			IdleConnTimeout:     30 * time.Second,
+			TLSHandshakeTimeout: 10 * time.Second,
+			TLSClientConfig: &tls.Config{
+				InsecureSkipVerify: profile.Insecure,
+			},
+		}
+	}
+	writes := newTransport()
+	writes.DisableKeepAlives = true
+
+	var rt http.RoundTripper = &pooledReadsTransport{reads: newTransport(), writes: writes}
 	if len(verbose) > 0 && verbose[0] {
-		rt = &verboseTransport{transport: transport}
+		rt = &verboseTransport{transport: rt}
 	}
 
 	jar, _ := cookiejar.New(nil)
