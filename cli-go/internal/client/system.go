@@ -19,10 +19,24 @@ type ServerInfo struct {
 	Views           []View `json:"views"`
 	PrimaryView     *View  `json:"primaryView"`
 	SlaveAgentPort  int    `json:"slaveAgentPort,omitempty"`
+	Version         string `json:"-"`
 }
 
 func (c *Client) GetServerInfo() (*ServerInfo, error) {
-	data, err := c.Get("", nil)
+	resp, err := c.doRequest(requestOptions{
+		method: "GET",
+		path:   "/api/json",
+	})
+	if err != nil {
+		return nil, fmt.Errorf("getting server info: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if err := checkResponse(resp); err != nil {
+		return nil, fmt.Errorf("getting server info: %w", err)
+	}
+
+	data, err := readAllLimited(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("getting server info: %w", err)
 	}
@@ -30,6 +44,11 @@ func (c *Client) GetServerInfo() (*ServerInfo, error) {
 	var info ServerInfo
 	if err := json.Unmarshal(data, &info); err != nil {
 		return nil, fmt.Errorf("parsing server info: %w", err)
+	}
+
+	info.Version = resp.Header.Get("X-Jenkins")
+	if info.Version == "" {
+		info.Version = "unknown"
 	}
 
 	return &info, nil
