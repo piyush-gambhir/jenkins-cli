@@ -10,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -219,5 +220,63 @@ func TestNewClientReusesConnections(t *testing.T) {
 	}
 	if len(writeAddrs) != 3 {
 		t.Fatalf("server saw %d writes, want 3", len(writeAddrs))
+	}
+}
+
+// dropOnce fails the first request for a path the way a reset socket does.
+type dropOnce struct {
+	next    http.RoundTripper
+	path    string
+	dropped atomic.Bool
+}
+
+func (d *dropOnce) RoundTrip(r *http.Request) (*http.Response, error) {
+	if r.URL.Path == d.path && d.dropped.CompareAndSwap(false, true) {
+		return nil, syscall.ECONNRESET
+	}
+	return d.next.RoundTrip(r)
+}
+
+func TestListJobsRecursiveRetriesDroppedConnectionOnce(t *testing.T) {
+	tree := map[string][]Job{
+		"":  {{Name: "a", Class: folderClass}, {Name: "b", Class: folderClass}},
+		"a": {{Name: "j", FullName: "a/j"}},
+		"b": {{Name: "j", FullName: "b/j"}},
+	}
+	ts, c := newJobTestServer(folderTree(t, tree, 0, nil, nil))
+	defer ts.Close()
+	drop := &dropOnce{next: c.httpClient.Transport, path: "/job/b/api/json"}
+	c.httpClient.Transport = drop
+
+	jobs, err := c.ListJobsRecursive("")
+	if err != nil {
+		t.Fatalf("a single dropped connection failed the listing: %v", err)
+	}
+	if !drop.dropped.Load() {
+		t.Fatal("test did not inject the dropped connection")
+	}
+	if got, want := names(jobs), []string{"a/j", "b/j"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+}
+
+func TestListJobsRecursiveDoesNotRetryHTTPErrors(t *testing.T) {
+	var hits atomic.Int64
+	ts, c := newJobTestServer(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/job/bad/api/json" {
+			hits.Add(1)
+			http.Error(w, "boom", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(JobListResponse{Jobs: []Job{{Name: "bad", Class: folderClass}}})
+	})
+	defer ts.Close()
+
+	if _, err := c.ListJobsRecursive(""); err == nil {
+		t.Fatal("expected the 500 to fail the listing")
+	}
+	if n := hits.Load(); n != 1 {
+		t.Fatalf("HTTP error status was requested %d times, want 1 (no retry)", n)
 	}
 }

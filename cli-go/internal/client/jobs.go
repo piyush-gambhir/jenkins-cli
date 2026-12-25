@@ -1,9 +1,11 @@
 package client
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
 	"sync"
@@ -98,6 +100,27 @@ func (c *Client) ListJobsRecursive(folder string) ([]Job, error) {
 // errWalkAborted marks folders skipped because another folder already failed.
 var errWalkAborted = errors.New("recursive job listing aborted")
 
+// retryableDrop reports whether err is a connection-level failure (reset,
+// EOF, refused) rather than an HTTP error status, a timeout, or cancellation.
+func retryableDrop(err error) bool {
+	if err == nil {
+		return false
+	}
+	var apiErr *APIError
+	if errors.As(err, &apiErr) {
+		return false
+	}
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return false
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return false
+	}
+	var urlErr *url.Error
+	return errors.As(err, &urlErr)
+}
+
 // jobWalker lists folders concurrently while keeping the output in the same
 // depth-first order as a sequential walk. The semaphore is held only around
 // each HTTP request, never while waiting for children, so it cannot deadlock.
@@ -113,6 +136,12 @@ func (w *jobWalker) walk(folder string) ([]Job, error) {
 	}
 	w.sem <- struct{}{}
 	jobs, err := w.c.ListJobs(folder)
+	if retryableDrop(err) && w.c.ctx.Err() == nil {
+		// A large listing makes many requests; one reset socket should
+		// not fail all of them. The folder GET is idempotent, so retry
+		// once on a connection-level failure.
+		jobs, err = w.c.ListJobs(folder)
+	}
 	<-w.sem
 	if err != nil {
 		w.failed.Store(true)
