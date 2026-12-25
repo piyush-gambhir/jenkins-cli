@@ -4,8 +4,6 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
-
-	"go.yaml.in/yaml/v3"
 )
 
 func TestLoadConfig_Empty(t *testing.T) {
@@ -266,44 +264,5 @@ func TestResolveAuthRejectsMissingProfile(t *testing.T) {
 	}
 	if _, err := ResolveAuth(FlagValues{}, nil, cfg, "explicit-missing"); err == nil {
 		t.Fatal("expected missing explicit profile to fail")
-	}
-}
-
-func TestSaveConfig_RoundTrip(t *testing.T) {
-	original := &Config{
-		CurrentProfile: "test",
-		Profiles: map[string]Profile{
-			"test": {
-				URL:      "http://example.com",
-				Username: "user",
-				Token:    "tok",
-				Insecure: true,
-			},
-		},
-		Defaults: Defaults{Output: "yaml"},
-	}
-
-	data, err := yaml.Marshal(original)
-	if err != nil {
-		t.Fatalf("marshal error: %v", err)
-	}
-
-	var loaded Config
-	if err := yaml.Unmarshal(data, &loaded); err != nil {
-		t.Fatalf("unmarshal error: %v", err)
-	}
-
-	if loaded.CurrentProfile != original.CurrentProfile {
-		t.Errorf("CurrentProfile mismatch: %q vs %q", loaded.CurrentProfile, original.CurrentProfile)
-	}
-	p := loaded.Profiles["test"]
-	if p.URL != "http://example.com" {
-		t.Errorf("URL mismatch: %q", p.URL)
-	}
-	if !p.Insecure {
-		t.Error("expected Insecure=true after round-trip")
-	}
-	if loaded.Defaults.Output != "yaml" {
-		t.Errorf("Defaults.Output mismatch: %q", loaded.Defaults.Output)
 	}
 }

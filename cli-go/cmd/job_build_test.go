@@ -148,7 +148,8 @@ func TestTriggerBuild_WaitTimeout(t *testing.T) {
 		})
 	})
 
-	_, err := c.WaitForQueuedBuild(ts.URL+"/queue/item/45/", 3*time.Second)
+	c.SetPollInterval(10 * time.Millisecond)
+	_, err := c.WaitForQueuedBuild(ts.URL+"/queue/item/45/", 50*time.Millisecond)
 	if err == nil {
 		t.Fatal("expected timeout error, got nil")
 	}
@@ -272,6 +273,7 @@ func TestTriggerBuild_WaitAndFollow(t *testing.T) {
 	defer ts.Close()
 
 	c := client.NewClient(config.Profile{URL: ts.URL, Username: "admin", Token: "tok"})
+	c.SetPollInterval(5 * time.Millisecond)
 
 	build, err := c.TriggerBuildAndWait("my-pipeline", nil, 30*time.Second)
 	if err != nil {
