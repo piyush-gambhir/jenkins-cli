@@ -22,6 +22,8 @@ export const home = {
     checkCommand: 'jenkins whoami -o json',
     resolveCommand: 'jenkins commands resolve -- job delete checkout',
     envPrefix: 'JENKINS',
+    reads: ['build list', 'build log'],
+    writes: ['job build', 'job delete'],
   },
   coversIntro: 'From a single build to the whole server.',
   areas: [
