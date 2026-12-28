@@ -26,13 +26,15 @@ export default function DefaultSearchDialog(props: SharedProps) {
   return (
     <SearchDialog search={search} onSearchChange={setSearch} isLoading={query.isLoading} {...props}>
       <SearchDialogOverlay />
-      <SearchDialogContent className="search-dialog-surface">
-        <SearchDialogHeader className="search-dialog-header">
+      <SearchDialogContent>
+        <SearchDialogHeader>
           <SearchDialogIcon />
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList items={query.data !== 'empty' ? query.data : null} />
+        <SearchDialogList
+          items={query.data !== 'empty' ? query.data : null}
+        />
       </SearchDialogContent>
     </SearchDialog>
   );

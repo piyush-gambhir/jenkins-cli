@@ -1,8 +1,4 @@
 {
-  "refused": {
-    "command": "jenkins --read-only job delete checkout",
-    "output": "Error: command 'jenkins job delete' is blocked in read-only mode; remove read_only from the profile or disable the read-only environment setting to permit writes"
-  },
   "sessions": [
     {
       "ask": "Why did build 214 fail?",
@@ -45,7 +41,7 @@
   },
   "error": {
     "command": "jenkins job get missing -o json",
-    "output": "{\"error\":\"getting job: getting job: jenkins API error: 404 Not Found (status 404): {}\",\"status_code\":404}"
+    "output": "{\"error\":\"getting job: getting job: jenkins API error: 404 Not Found (status 404): HTTP ERROR 404 Not Found\",\"status_code\":404}"
   },
   "noinput": {
     "command": "jenkins --no-input job delete checkout",
