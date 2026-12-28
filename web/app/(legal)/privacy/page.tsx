@@ -14,6 +14,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
+      effective="December 28, 2026"
       intro={
         <>
           Jenkins CLI (the <code>jenkins</code> command-line tool) is an open-source
@@ -27,17 +28,25 @@ export default function PrivacyPage() {
       <p>
         The CLI runs locally on your machine. The maintainer operates <strong>no backend
         servers</strong> and receives <strong>no data</strong> from your use of the tool.
-        There is no analytics, no telemetry, no tracking, and no advertising.
+        There is no analytics, no telemetry, no tracking, and no advertising. The one exception
+        is a bug report you (or an agent you run) choose to file with{' '}
+        <code>jenkins report-bug</code>, described under Network connections.
       </p>
 
       <h2>2. Credentials &amp; local storage</h2>
       <p>
-        Any credentials you provide, API tokens, personal access tokens, OAuth
-        access/refresh tokens, or passwords, are stored <strong>only on your device</strong>,
-        in a local configuration file in your home directory (typically{' '}
-        <code>~/.config/jenkins-cli/config.yaml</code>, created with owner-only{' '}
-        <code>0600</code> permissions). They are never sent to the maintainer or any third
-        party.
+        When you sign in, your Jenkins address, username and API token are stored{' '}
+        <strong>only on your device</strong>, in a local configuration file in your home
+        directory (typically <code>~/.config/jenkins-cli/config.yaml</code>, created with
+        owner-only <code>0600</code> permissions). The CLI sends them only to the Jenkins
+        server you configure, never to the maintainer.
+      </p>
+      <p>
+        The CLI also keeps, next to its configuration and readable only by you,{' '}
+        <code>update-check.json</code> (when it last looked for a new release and what it
+        found), <code>last-failure.json</code> (the last failed command, values removed and
+        error scrubbed) and <code>reports.json</code> (when reports were filed, to limit them
+        to five a day). The last two support <code>jenkins report-bug</code>.
       </p>
 
       <h2>3. Network connections</h2>
@@ -48,18 +57,37 @@ export default function PrivacyPage() {
           actions you explicitly request.
         </li>
         <li>
-          <strong>GitHub&apos;s public API</strong>, to check whether a newer release of the CLI
-          is available. This request contains no personal data.
+          <strong>GitHub</strong>, to check whether a newer release of the CLI is available,
+          and, when you run <code>jenkins update</code>, to download the release archive and
+          its checksums. The automatic check runs at most once a day and only when stderr is
+          an interactive terminal (never when stderr is redirected or <code>CI</code> is set);
+          turn it off with <code>JENKINS_NO_UPDATE_NOTIFIER=1</code> or{' '}
+          <code>NO_UPDATE_NOTIFIER=1</code>. These requests carry the CLI version, and no
+          credentials or Jenkins data.
+        </li>
+        <li>
+          <strong>GitHub</strong>, only when you (or an agent you run) use{' '}
+          <code>jenkins report-bug</code>: it files a bug report as a public issue on{' '}
+          <code>piyush-gambhir/jenkins-cli</code> through your own GitHub CLI (<code>gh</code>),
+          or prints a link for you to open. An open report with the same title gets a comment
+          instead. The report holds your title and description, the CLI version, operating
+          system, auth method and, if a command failed in the last 15 minutes, that command
+          with every value removed, its error and the time. Tokens, emails, URLs, hosts, ids,
+          names and quoted text are scrubbed from the error and from what you write. Preview it
+          with <code>--dry-run</code>, leave the failed command out with <code>--no-last</code>,
+          or turn reporting off with <code>NO_BUG_REPORTS=1</code> or{' '}
+          <code>JENKINS_NO_BUG_REPORTS=1</code>.
         </li>
       </ul>
-      <p>The maintainer is not a party to, and cannot observe, these connections.</p>
+      <p>The maintainer is not a party to, and cannot observe, these connections, except the bug reports you choose to file.</p>
 
       <h2>4. Data you access through the tool</h2>
       <p>
         When authenticated, the CLI reads and writes data in your Jenkins instance using
         the permissions you grant, solely to execute the commands you run. That data is
         shown in your terminal (or written to files you specify) and is <strong>not</strong>{' '}
-        retained, copied, or transmitted anywhere by the maintainer.
+        retained, copied, or transmitted anywhere by the maintainer. A bug report you file
+        carries only the scrubbed details described above.
       </p>
 
       <h2>5. Third parties</h2>
