@@ -1,8 +1,4 @@
 {
-  "refused": {
-    "command": "jenkins --read-only job delete checkout",
-    "output": "Error: command 'jenkins job delete' is blocked in read-only mode; remove read_only from the profile or disable the read-only environment setting to permit writes"
-  },
   "sessions": [
     {
       "ask": "Why did build 214 fail?",

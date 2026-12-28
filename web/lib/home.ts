@@ -1,7 +1,18 @@
+import { Bug, ListChecks, Rocket } from 'lucide-react';
 import { site } from './site';
 
 /** The words on the home page. */
 export const home = {
+  heading: 'From failed build to fix',
+  intro:
+    'Read logs, compare builds and start a deployment yourself, or hand the work to your coding agent.',
+  /** Tabs of the demo, in the order of the sessions in demo.json. */
+  examples: [
+    { title: 'Failure', icon: Bug },
+    { title: 'Builds', icon: ListChecks },
+    { title: 'Deploy', icon: Rocket },
+  ],
+  /** The social card's description. */
   lede:
     'Your agent can start a build, follow the log and tell you which test broke. You never have to open Jenkins.',
   installNote: 'This gets the latest release and puts it on your machine.',
@@ -24,6 +35,10 @@ export const home = {
     envPrefix: 'JENKINS',
     reads: ['build list', 'build log'],
     writes: ['job build', 'job delete'],
+  },
+  cards: {
+    title: 'Every card is one command',
+    body: 'Pick one to copy the command behind it.',
   },
   coversIntro: 'From a single build to the whole server.',
   areas: [
@@ -48,16 +63,9 @@ export const home = {
       href: '/docs/authentication',
     },
   ],
-  steps: [
-    {
-      title: 'Sign in',
-      body: 'Enter your Jenkins address, username and API token.',
-      command: 'jenkins login',
-    },
-    {
-      title: 'Try it',
-      body: 'List every job, including the ones in folders.',
-      command: 'jenkins job list --recursive',
-    },
-  ],
+  signIn: {
+    title: 'Sign in',
+    body: 'Enter your Jenkins address, username and API token.',
+    command: 'jenkins login',
+  },
 };

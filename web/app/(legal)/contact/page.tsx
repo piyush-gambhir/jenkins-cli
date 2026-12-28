@@ -22,19 +22,19 @@ export default function ContactPage() {
         </>
       }
     >
-      <div className="contact-grid">
-        <div className="contact-card">
-          <p className="contact-card__label">Email</p>
-          <p className="contact-card__value">
+      <div className="legal-contact-grid">
+        <article className="legal-contact-card">
+          <h2>Email</h2>
+          <p className="legal-contact-card__link">
             <a href="mailto:developer.piyushgambhir@gmail.com">
               developer.piyushgambhir@gmail.com
             </a>
           </p>
-          <p className="contact-card__note">General questions, privacy, and security reports.</p>
-        </div>
-        <div className="contact-card">
-          <p className="contact-card__label">Bugs &amp; features</p>
-          <p className="contact-card__value">
+          <p>General questions, privacy, and security reports.</p>
+        </article>
+        <article className="legal-contact-card">
+          <h2>Bugs &amp; features</h2>
+          <p className="legal-contact-card__link">
             <a
               href="https://github.com/piyush-gambhir/jenkins-cli/issues"
               target="_blank"
@@ -43,13 +43,13 @@ export default function ContactPage() {
               GitHub Issues ↗
             </a>
           </p>
-          <p className="contact-card__note">
+          <p>
             The fastest way to report a bug or request a feature.
           </p>
-        </div>
-        <div className="contact-card">
-          <p className="contact-card__label">Source</p>
-          <p className="contact-card__value">
+        </article>
+        <article className="legal-contact-card">
+          <h2>Source</h2>
+          <p className="legal-contact-card__link">
             <a
               href="https://github.com/piyush-gambhir/jenkins-cli"
               target="_blank"
@@ -58,8 +58,8 @@ export default function ContactPage() {
               piyush-gambhir/jenkins-cli ↗
             </a>
           </p>
-          <p className="contact-card__note">Read the code, open a pull request, or fork it.</p>
-        </div>
+          <p>Read the code, open a pull request, or fork it.</p>
+        </article>
       </div>
 
       <h2>Security issues</h2>
